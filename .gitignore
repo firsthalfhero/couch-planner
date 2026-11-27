@@ -1,0 +1,27 @@
+# Build output (rebuild with `npm run build`)
+dist/
+
+# Dependencies (none are needed, but keep stray installs out)
+node_modules/
+package-lock.json
+
+# Manufacturer product cards and photos: keep locally, don't commit (copyright, size)
+reference/
+
+# Logs and test output
+*.log
+npm-debug.log*
+coverage/
+
+# Editor and OS files
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local agent settings and secrets
+.claude/settings.local.json
+.env
+.env.*

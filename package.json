@@ -1,0 +1,15 @@
+{
+  "name": "couch-planner",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Scale floor planner for fitting a sofa into the TV room, with fit checks and King Living product rules.",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test \"tests/**/*.test.mjs\"",
+    "format": "npx --yes prettier@3 --print-width 110 --write src"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

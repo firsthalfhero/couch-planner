@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TV room planner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600&display=swap"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="top">
+      <h1>TV room planner</h1>
+      <p>
+        The old TV room drawn to scale from your measurements. Drag a piece to move it, and pick it to rotate,
+        flip or resize. Red means it doesn't fit.
+      </p>
+    </div>
+    <div class="main">
+      <div class="plan">
+        <svg
+          id="svg"
+          viewBox="-1050 -420 6350 5560"
+          role="img"
+          aria-label="Scale plan of the TV room with movable furniture"
+        ></svg>
+        <div class="dock" id="dock" aria-label="Selected piece">
+          <div id="selbox">
+            <div class="dhead">
+              <span class="dt" id="dtype">Selected piece</span
+              ><button class="rm" id="desel" aria-label="Deselect">✕</button>
+            </div>
+            <div class="fields">
+              <label>Name<input id="nm" type="text" /></label>
+              <label>Width mm<input id="pw" type="number" step="10" inputmode="numeric" /></label>
+              <label>Depth mm<input id="pd" type="number" step="10" inputmode="numeric" /></label>
+              <label>Angle °<input id="pr" type="number" step="0.5" inputmode="decimal" /></label>
+            </div>
+            <button id="setr" hidden>Set angle</button>
+            <div class="row">
+              <button data-rot="-45">↺ 45°</button><button data-rot="-15">↺ 15°</button
+              ><button data-rot="-1">↺ 1°</button><button data-rot="1">↻ 1°</button
+              ><button data-rot="15">↻ 15°</button><button data-rot="45">↻ 45°</button>
+            </div>
+            <div class="row">
+              <button data-mv="-50,0" aria-label="Move left 50 mm">←</button
+              ><button data-mv="0,-50" aria-label="Move up 50 mm">↑</button
+              ><button data-mv="0,50" aria-label="Move down 50 mm">↓</button
+              ><button data-mv="50,0" aria-label="Move right 50 mm">→</button><button id="flip">Flip</button
+              ><button id="dup">Duplicate</button><button id="del">Remove</button>
+            </div>
+            <div class="read" id="read"></div>
+          </div>
+          <p class="ok" id="nosel" style="margin: 0; font-size: 14px">
+            Tap a piece on the plan, or add one from the list.
+          </p>
+        </div>
+      </div>
+      <div class="side">
+        <div class="box">
+          <h2>Add a piece</h2>
+          <div class="lib" id="lib"></div>
+        </div>
+        <div class="box">
+          <h2>Does it fit?</h2>
+          <ul id="issues"></ul>
+        </div>
+        <div class="box">
+          <div style="display: flex; justify-content: space-between; align-items: baseline">
+            <h2>Seats and view</h2>
+            <span class="tot" id="tot"></span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Piece</th>
+                <th>Seats</th>
+                <th>To TV</th>
+                <th>View</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="seats"></tbody>
+          </table>
+        </div>
+        <div class="box">
+          <h2>Layouts</h2>
+          <div class="row" style="margin-bottom: 6px">
+            <button id="popa" class="pri">Option A: Zaza</button
+            ><button id="popb" class="pri">Option B: Nimbus 800</button>
+          </div>
+          <div class="row">
+            <button id="pk">King's proposal</button><button id="pc">Chaise in far corner</button
+            ><button id="ph">Haven keystone</button>
+          </div>
+          <div class="row" style="margin-top: 6px">
+            <button id="prs">Stretch wedge (RJ Living)</button
+            ><button id="pks">Quadrant curve (Koskela)</button><button id="pqc">Quantum curve (King)</button
+            ><button id="pnb">45° corner, Nimbus arms</button>
+          </div>
+          <div class="row" style="margin-top: 6px">
+            <button id="pc45">45° corner, Cloud arms</button><button id="pck7">Cloud curve 700 (King)</button
+            ><button id="pck8">Cloud curve 800 (King)</button
+            ><button id="pnl">Nimbus 5-seat, no window arm</button>
+          </div>
+          <div class="row" style="margin-top: 6px">
+            <button id="clr">Empty room</button><button id="undo">Undo</button
+            ><button id="copy">Copy layout</button>
+          </div>
+          <div class="row" style="margin-top: 6px">
+            <button id="png" class="pri" hidden>Save as image (PNG)</button>
+          </div>
+          <div style="display: flex; gap: 8px; align-items: end; margin-top: 10px">
+            <label style="flex: 1"
+              >Save this layout as<input
+                id="svname"
+                type="text"
+                placeholder="e.g. Haven corner, recliners" /></label
+            ><button id="svbtn" class="pri" style="flex: none">Save</button>
+          </div>
+          <div id="saved" style="display: grid; gap: 6px; margin-top: 8px"></div>
+          <p class="ok" id="msg" style="margin: 6px 0 0; font-size: 13px"></p>
+          <details>
+            <summary>Paste a layout</summary>
+            <textarea id="paste" rows="3" style="margin-top: 6px"></textarea
+            ><button id="load" style="margin-top: 6px">Load it</button>
+          </details>
+        </div>
+        <div class="box">
+          <h2>Room notes</h2>
+          <ul class="notes">
+            <li>East wall drawn at 3500 so the walls close up; you measured 3365, so re-measure it.</li>
+            <li>
+              East wall to 1660 wall measured at 134.4°. The other angled corners are drawn at 45° until
+              measured. Window wall drawn at 1884 so the walls close (measured 1955).
+            </li>
+            <li>Sills: double window 915, sash ledges 840. Sofa backs under about 830 slide under them.</li>
+            <li>Mantel 1540 wide × 250 deep. Door 865, swing shown dashed.</li>
+            <li>
+              Zaza sizes are overall with two fixed arms (100 each) and the back (100). Take 100 off the width
+              for each arm you drop. Flex arms reclined are 310 each, which is why King's 2.5 Deep is 2700,
+              not 2080. The angle chaise outline is traced, so treat it as approximate.
+            </li>
+            <li>
+              Stretch angled module traced from RJ Living's drawing (115 × 102 cm, sides 45° apart). Koskela
+              curve drawn as a true 45° sector, 800 inner radius, 900 deep; Koskela lists 1077 outer and 631
+              inner length, so confirm its back length.
+            </li>
+            <li>
+              King Cloud / Nimbus: one set of modules (chairs 1040 deep, 1500 reclined, back 800 high; 45°
+              corner 1160 × 1200 with 480 front). Arms differ: Cloud 190 compact / 270 wide, Nimbus 200 / 280.
+              King's product card rules, checked by the planner and shown in red: no corner (45°, curved or
+              curved wide) can be attached to an arm or media console; the curved corner (90°) must have a
+              fixed chair on at least one side once seats are attached to it. The 45° and curved wide corners
+              take recliners on either side. Media consoles (160 / 240 / 330, SMART versions the same size)
+              and wedge consoles (338 or 418 at the back, 160 or 240 at the front, 996 long; each turns the
+              run about 10°) go between seats. The wedges are drawn wide end at the back, which is my reading
+              of King's drawing. King's curve layouts are shifted 97 mm off the window and long walls so the
+              round back clears the 134° wall.
+            </li>
+            <li>
+              La-Z-Boy Dallas: 875 wide × 1040 deep × 1065 high per La-Z-Boy's spec sheet. The dashed
+              footrests assume about 1700 reclined length (660 in front), which La-Z-Boy doesn't publish;
+              confirm it, and how much space it needs behind, in store. The 1065 back is above both window
+              sills.
+            </li>
+            <li>
+              King Quantum curve corner is a 90° turn (1300 × 1300 footprint, A 1300 / B 1840 on King's card).
+              Its round back can't sit flat on the 134° wall; it needs about 230 mm clear of both walls.
+            </li>
+            <li>
+              Haven sizes are with the low upright arms and backs. Inclined or high ones add up to 400 mm of
+              width and 200 mm of depth. The keystone outline is traced from King's drawing (1580–1740 wide,
+              1500–1860 deep).
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <script src="app.js"></script>
+  </body>
+</html>
